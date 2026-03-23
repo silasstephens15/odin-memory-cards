@@ -1,10 +1,12 @@
-import { useState } from "react";
 import "./styles/App.css";
+import { Card } from "./components";
 
 function App() {
-  const [count, setCount] = useState(0);
-
-  return <></>;
+  return (
+    <>
+      <Card alt="test" />
+    </>
+  );
 }
 
 export default App;
