@@ -1,10 +1,10 @@
 import "./styles/App.css";
-import { Card } from "./components";
+import { Container } from "./components";
 
 function App() {
   return (
     <>
-      <Card alt="test" />
+      <Container />
     </>
   );
 }
