@@ -84,18 +84,23 @@ function Container() {
     shuffle(CARDS);
   };
   return (
-    <div className="container">
-      <h2>Score: {score}</h2>
-      {CARDS.map((card) => (
-        <Card
-          key={card.id}
-          id={card.id}
-          img={card.src}
-          alt={cardStates[card.id + "name"]}
-          onClick={handleClick}
-        />
-      ))}
-    </div>
+    <>
+      <header>
+        <h1>Memory Game</h1>
+        <h2>Score: {score}</h2>
+      </header>
+      <div className="container">
+        {CARDS.map((card) => (
+          <Card
+            key={card.id}
+            id={card.id}
+            img={card.src}
+            alt={cardStates[card.id + "name"]}
+            onClick={handleClick}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 
