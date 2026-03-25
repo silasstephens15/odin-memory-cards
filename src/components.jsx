@@ -4,28 +4,37 @@ const IMAGE_URL =
   "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
 
 const CARDS = [
-  { id: 1, name: "", src: "" },
-  { id: 2, name: "", src: "" },
-  { id: 3, name: "", src: "" },
-  { id: 4, name: "", src: "" },
-  { id: 5, name: "", src: "" },
-  { id: 6, name: "", src: "" },
-  { id: 7, name: "", src: "" },
-  { id: 8, name: "", src: "" },
-  { id: 9, name: "", src: "" },
+  { id: 1, name: "", src: null },
+  { id: 2, name: "", src: null },
+  { id: 3, name: "", src: null },
+  { id: 4, name: "", src: null },
+  { id: 5, name: "", src: null },
+  { id: 6, name: "", src: null },
+  { id: 7, name: "", src: null },
+  { id: 8, name: "", src: null },
+  { id: 9, name: "", src: null },
 ];
 
 const choosePokemon = async (card) => {
-  const card_names = CARDS.map((card) => card.name);
-  while (card_names.includes(card.name)) {
-    const pokeID = Math.floor(150 * Math.random());
-    card.src = IMAGE_URL + String(pokeID) + ".png";
-    const response = await fetch(
-      "https://pokeapi.co/api/v2/pokemon/" + String(pokeID),
-    );
-    const name = await response.json();
+  let card_names = CARDS.map((card) => card.name);
+  do {
+    var pokeID = Math.floor(150 * Math.random());
+    try {
+      var response = await fetch(
+        "https://pokeapi.co/api/v2/pokemon/" + String(pokeID),
+      );
+    } catch (error) {
+      console.log(error);
+    }
+    try {
+      var name = await response.json();
+    } catch (error) {
+      console.log(error + "\n" + response);
+    }
+    card_names = CARDS.map((card) => card.name);
     card.name = name["species"]["name"];
-  }
+  } while (card_names.includes(card.name));
+  card.src = IMAGE_URL + String(pokeID) + ".png";
   return card.name;
 };
 
@@ -57,10 +66,12 @@ function Container() {
 
   const [cardStates, setCardStates] = useState(() => {
     CARDS.forEach((card) => {
-      choosePokemon(card).then((result) => {
-        card.name = result;
-        setCardStates((prev) => ({ ...prev, [card.id + "name"]: result }));
-      });
+      choosePokemon(card)
+        .then((result) => {
+          card.name = result;
+          setCardStates((prev) => ({ ...prev, [card.id + "name"]: result }));
+        })
+        .catch((e) => console.log(e));
     });
     return Object.fromEntries([
       ...CARDS.map((card) => [card.id, false]),
