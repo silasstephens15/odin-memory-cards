@@ -1,14 +1,29 @@
 import { useState } from "react";
 
+const IMAGE_URL =
+  "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
+
 const CARDS = [
-  { id: 1, name: "placeholder", src: "" },
-  { id: 2, name: "placeholder2", src: "" },
-  { id: 3, name: "placeholder3", src: "" },
+  { id: 1, name: "1", src: "" },
+  { id: 2, name: "2", src: "" },
+  { id: 3, name: "3", src: "" },
 ];
+
+const choosePokemon = async (card) => {
+  const pokeID = Math.floor(150 * Math.random());
+  card.src = IMAGE_URL + String(pokeID) + ".png";
+  const response = await fetch(
+    "https://pokeapi.co/api/v2/pokemon/" + String(pokeID),
+  );
+  const name = await response.json();
+  card.name = name["species"]["name"];
+  return card.name;
+};
 
 function Card({ img, alt, id, onClick }) {
   return (
     <div className="card" onClick={() => onClick(id)}>
+      <h3>{alt}</h3>
       <img src={img} alt={alt} />
     </div>
   );
@@ -30,9 +45,19 @@ function Container() {
       ];
     }
   }
-  const [cardStates, setCardStates] = useState(() =>
-    Object.fromEntries(CARDS.map((card) => [card.id, false])),
-  );
+
+  const [cardStates, setCardStates] = useState(() => {
+    CARDS.forEach((card) => {
+      choosePokemon(card).then((result) => {
+        card.name = result;
+        setCardStates((prev) => ({ ...prev, [card.id + "name"]: result }));
+      });
+    });
+    return Object.fromEntries([
+      ...CARDS.map((card) => [card.id, false]),
+      ...CARDS.map((card) => [card.id + "name", 1]),
+    ]);
+  });
   const handleClick = (id) => {
     if (!cardStates[id]) {
       setScore(score + 1);
@@ -40,6 +65,12 @@ function Container() {
     } else {
       setScore(0);
       CARDS.map((card) => (cardStates[card.id] = false));
+      CARDS.forEach((card) => {
+        choosePokemon(card).then((result) => {
+          card.name = result;
+          setCardStates((prev) => ({ ...prev, [card.id + "name"]: result }));
+        });
+      });
     }
     shuffle(CARDS);
   };
@@ -51,7 +82,7 @@ function Container() {
           key={card.id}
           id={card.id}
           img={card.src}
-          alt={card.name}
+          alt={cardStates[card.id + "name"]}
           onClick={handleClick}
         />
       ))}
